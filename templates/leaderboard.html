@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - Teen Quiz Game{% endblock %}
+
+{% block content %}
+<div class="leaderboard">
+    <header class="page-header">
+        <h1><i class="fas fa-trophy"></i> Quiz Masters Leaderboard</h1>
+        <p>See who's leading the pack in coding knowledge!</p>
+        <a href="/dashboard" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </header>
+    
+    <div class="leaderboard-container">
+        {% if leaderboard %}
+            <div class="top-players">
+                {% for player in leaderboard[:3] %}
+                    <div class="podium-position position-{{ loop.index }}">
+                        <div class="rank-badge">
+                            {% if loop.index == 1 %}
+                                <i class="fas fa-crown gold"></i>
+                            {% elif loop.index == 2 %}
+                                <i class="fas fa-medal silver"></i>
+                            {% else %}
+                                <i class="fas fa-award bronze"></i>
+                            {% endif %}
+                        </div>
+                        <div class="player-info">
+                            <h3>{{ player.username }}</h3>
+                            <div class="score">{{ player.highest_score }}/15</div>
+                            <div class="percentage">{{ "%.1f"|format((player.highest_score / 15) * 100) }}%</div>
+                            <div class="games">{{ player.total_games }} games</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="full-leaderboard">
+                <h3><i class="fas fa-list"></i> Full Rankings</h3>
+                <div class="leaderboard-table">
+                    {% for player in leaderboard %}
+                        <div class="leaderboard-row {% if player.username == username %}current-user{% endif %}">
+                            <div class="rank">
+                                {% if loop.index <= 3 %}
+                                    {% if loop.index == 1 %}
+                                        <i class="fas fa-crown gold"></i>
+                                    {% elif loop.index == 2 %}
+                                        <i class="fas fa-medal silver"></i>
+                                    {% else %}
+                                        <i class="fas fa-award bronze"></i>
+                                    {% endif %}
+                                {% else %}
+                                    #{{ loop.index }}
+                                {% endif %}
+                            </div>
+                            <div class="player-name">
+                                {{ player.username }}
+                                {% if player.username == username %}
+                                    <span class="you-badge">YOU</span>
+                                {% endif %}
+                            </div>
+                            <div class="player-score">{{ player.highest_score }}/15</div>
+                            <div class="player-percentage">{{ "%.1f"|format((player.highest_score / 15) * 100) }}%</div>
+                            <div class="player-games">{{ player.total_games }} games</div>
+                            <div class="player-average">{{ player.average_score }}/15 avg</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-leaderboard">
+                <i class="fas fa-users"></i>
+                <h3>No players yet!</h3>
+                <p>Be the first to take the quiz and claim the top spot!</p>
+                <a href="/quiz" class="btn btn-primary">
+                    <i class="fas fa-rocket"></i> Take the Quiz
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="leaderboard-stats">
+        <h3><i class="fas fa-chart-bar"></i> Competition Stats</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="stat-number">{{ leaderboard|length }}</div>
+                <div class="stat-label">Active Players</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-star"></i>
+                <div class="stat-number">
+                    {% if leaderboard %}
+                        {{ leaderboard[0].highest_score }}/15
+                    {% else %}
+                        0/15
+                    {% endif %}
+                </div>
+                <div class="stat-label">Highest Score</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-calculator"></i>
+                <div class="stat-number">
+                    {% if leaderboard %}
+                        {{ "%.1f"|format(leaderboard|sum(attribute='total_games')/leaderboard|length) }}
+                    {% else %}
+                        0
+                    {% endif %}
+                </div>
+                <div class="stat-label">Avg Games/Player</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="challenge-section">
+        <h3><i class="fas fa-target"></i> Challenge Yourself</h3>
+        <p>Think you can climb higher? Take the quiz again and improve your ranking!</p>
+        <div class="challenge-buttons">
+            <a href="/quiz" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Retake Quiz
+            </a>
+            <a href="/statistics" class="btn btn-outline">
+                <i class="fas fa-chart-line"></i> View My Progress
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

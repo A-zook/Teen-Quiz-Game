@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Complete - Teen Quiz Game{% endblock %}
+
+{% block content %}
+<div class="quiz-complete">
+    <div class="completion-header">
+        <div class="completion-icon">
+            {% if percentage >= 90 %}
+                <i class="fas fa-trophy gold"></i>
+            {% elif percentage >= 70 %}
+                <i class="fas fa-medal silver"></i>
+            {% else %}
+                <i class="fas fa-star bronze"></i>
+            {% endif %}
+        </div>
+        <h1>Quiz Complete!</h1>
+    </div>
+    
+    <div class="score-display">
+        <div class="score-circle">
+            <div class="score-number">{{ score }}/{{ total_questions }}</div>
+            <div class="score-percentage">{{ "%.1f"|format(percentage) }}%</div>
+        </div>
+    </div>
+    
+    <div class="performance-message">
+        {% if percentage >= 90 %}
+            <div class="message excellent">
+                <i class="fas fa-fire"></i>
+                <h2>🔥 AMAZING! You're a coding superstar! 🔥</h2>
+                <p>You've mastered the fundamentals of coding and technology!</p>
+            </div>
+        {% elif percentage >= 80 %}
+            <div class="message great">
+                <i class="fas fa-star"></i>
+                <h2>🎉 Excellent work! You really know your stuff! 🎉</h2>
+                <p>You have a solid understanding of coding concepts!</p>
+            </div>
+        {% elif percentage >= 70 %}
+            <div class="message good">
+                <i class="fas fa-thumbs-up"></i>
+                <h2>👏 Great job! You're well on your way to mastery! 👏</h2>
+                <p>Keep up the great work and continue learning!</p>
+            </div>
+        {% elif percentage >= 60 %}
+            <div class="message decent">
+                <i class="fas fa-smile"></i>
+                <h2>💪 Good effort! Keep learning and you'll improve! 💪</h2>
+                <p>You're building a good foundation in tech knowledge!</p>
+            </div>
+        {% elif percentage >= 50 %}
+            <div class="message improving">
+                <i class="fas fa-seedling"></i>
+                <h2>💡 Not bad! There's lots of room to grow - keep coding! 💡</h2>
+                <p>Every expert was once a beginner. Keep practicing!</p>
+            </div>
+        {% else %}
+            <div class="message learning">
+                <i class="fas fa-book"></i>
+                <h2>🌱 Everyone starts somewhere! Keep learning and try again! 🌱</h2>
+                <p>Don't give up! Each attempt teaches you something new!</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="action-buttons">
+        <a href="/quiz" class="btn btn-primary btn-large">
+            <i class="fas fa-redo"></i> Take Quiz Again
+        </a>
+        <a href="/leaderboard" class="btn btn-outline">
+            <i class="fas fa-trophy"></i> View Leaderboard
+        </a>
+        <a href="/dashboard" class="btn btn-secondary">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+    </div>
+    
+    <div class="sharing-section">
+        <h3><i class="fas fa-share"></i> Share Your Achievement</h3>
+        <p>I scored {{ score }}/{{ total_questions }} ({{ "%.1f"|format(percentage) }}%) on the Teen Quiz Game! 🎯</p>
+        <div class="share-buttons">
+            <button onclick="shareScore()" class="btn btn-outline">
+                <i class="fas fa-share-alt"></i> Share Score
+            </button>
+            <button onclick="copyScore()" class="btn btn-outline">
+                <i class="fas fa-copy"></i> Copy Result
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function shareScore() {
+    const shareText = `I just scored {{ score }}/{{ total_questions }} ({{ "%.1f"|format(percentage) }}%) on the Teen Quiz Game! 🎯 Test your coding knowledge too!`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Teen Quiz Game Result',
+            text: shareText,
+            url: window.location.origin
+        });
+    } else {
+        // Fallback for browsers that don't support Web Share API
+        copyToClipboard(shareText);
+        showToast('Score copied to clipboard!');
+    }
+}
+
+function copyScore() {
+    const scoreText = `Quiz Result: {{ score }}/{{ total_questions }} ({{ "%.1f"|format(percentage) }}%)`;
+    copyToClipboard(scoreText);
+    showToast('Score copied to clipboard!');
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        console.log('Text copied to clipboard');
+    }).catch(err => {
+        console.error('Failed to copy text: ', err);
+    });
+}
+
+function showToast(message) {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    
+    // Add toast to page
+    document.body.appendChild(toast);
+    
+    // Show toast
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+    
+    // Hide and remove toast
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => {
+            document.body.removeChild(toast);
+        }, 300);
+    }, 3000);
+}
+
+// Add some celebration animation
+document.addEventListener('DOMContentLoaded', function() {
+    const percentage = {{ percentage }};
+    
+    // Add confetti for excellent scores
+    if (percentage >= 80) {
+        createConfetti();
+    }
+});
+
+function createConfetti() {
+    const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3'];
+    
+    for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDelay = Math.random() * 2 + 's';
+            
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+                if (confetti.parentNode) {
+                    confetti.parentNode.removeChild(confetti);
+                }
+            }, 3000);
+        }, i * 50);
+    }
+}
+</script>
+{% endblock %}

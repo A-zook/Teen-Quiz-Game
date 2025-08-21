@@ -2,9 +2,11 @@
   "users": {
     "jazi": {
       "password": "68a8911b2373831157424d9556d12dedd084376d92df68488a5dacf21e44b189",
-      "scores": [],
-      "highest_score": 0,
-      "total_games": 0
+      "scores": [
+        15
+      ],
+      "highest_score": 15,
+      "total_games": 1
     }
   }
 }

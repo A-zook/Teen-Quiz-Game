@@ -15,27 +15,20 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Quiz Game"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "quiz_game"
+args = "Web Quiz Game"
 
 [[workflows.workflow]]
-name = "Quiz Game"
+name = "Web Quiz Game"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pip install colorama && python quiz.py"
+args = "python app.py"
+waitForPort = 5000
 
 [workflows.workflow.metadata]
-outputType = "console"
+outputType = "webview"
 
-[[workflows.workflow]]
-name = "quiz_game"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "pip install colorama && python quiz.py"
+[[ports]]
+localPort = 5000
+externalPort = 80

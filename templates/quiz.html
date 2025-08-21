@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz - Teen Quiz Game{% endblock %}
+
+{% block content %}
+<div class="quiz-container">
+    <header class="quiz-header">
+        <div class="quiz-progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <span id="questionCounter">Question 1 of 15</span>
+        </div>
+        <div class="quiz-score">
+            <i class="fas fa-star"></i>
+            <span id="currentScore">Score: 0</span>
+        </div>
+    </header>
+    
+    <div class="quiz-content" id="quizContent">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading your quiz...</p>
+        </div>
+    </div>
+    
+    <div class="quiz-navigation hidden" id="quizNavigation">
+        <button id="nextBtn" class="btn btn-primary" onclick="nextQuestion()">
+            <i class="fas fa-arrow-right"></i> Next Question
+        </button>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div id="feedbackModal" class="modal hidden">
+    <div class="modal-content feedback-modal">
+        <div class="feedback-icon" id="feedbackIcon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h3 id="feedbackTitle">Correct!</h3>
+        <p id="feedbackExplanation">Great job! Here's why...</p>
+        <div class="feedback-score">
+            <span id="feedbackScore">Score: 1/1</span>
+        </div>
+        <button onclick="closeFeedbackModal()" class="btn btn-primary">
+            <i class="fas fa-arrow-right"></i> Continue
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentQuestion = 0;
+let score = 0;
+let totalQuestions = 15;
+
+// Load first question when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadQuestion();
+});
+
+async function loadQuestion() {
+    try {
+        const response = await fetch('/get_question');
+        const data = await response.json();
+        
+        if (data.finished) {
+            // Quiz is complete, redirect to results
+            window.location.href = '/quiz_complete';
+            return;
+        }
+        
+        displayQuestion(data);
+        updateProgress(data.question_number, data.total_questions);
+        
+    } catch (error) {
+        console.error('Error loading question:', error);
+        showError('Failed to load question. Please try again.');
+    }
+}
+
+function displayQuestion(data) {
+    const quizContent = document.getElementById('quizContent');
+    
+    quizContent.innerHTML = `
+        <div class="question-card">
+            <div class="question-number">
+                Question ${data.question_number} of ${data.total_questions}
+            </div>
+            <h2 class="question-text">${data.question}</h2>
+            <div class="options-container">
+                ${data.options.map((option, index) => `
+                    <button class="option-btn" onclick="selectAnswer(${index}, this)">
+                        <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+                        <span class="option-text">${option}</span>
+                    </button>
+                `).join('')}
+            </div>
+        </div>
+    `;
+}
+
+function selectAnswer(answerIndex, buttonElement) {
+    // Remove previous selections
+    document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.remove('selected');
+    });
+    
+    // Mark current selection
+    buttonElement.classList.add('selected');
+    
+    // Submit the answer
+    submitAnswer(answerIndex);
+}
+
+async function submitAnswer(answer) {
+    try {
+        const response = await fetch('/submit_answer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ answer })
+        });
+        
+        const data = await response.json();
+        
+        showFeedback(data);
+        updateScore(data.score, data.question_number);
+        
+    } catch (error) {
+        console.error('Error submitting answer:', error);
+        showError('Failed to submit answer. Please try again.');
+    }
+}
+
+function showFeedback(data) {
+    const modal = document.getElementById('feedbackModal');
+    const icon = document.getElementById('feedbackIcon');
+    const title = document.getElementById('feedbackTitle');
+    const explanation = document.getElementById('feedbackExplanation');
+    const scoreDisplay = document.getElementById('feedbackScore');
+    
+    if (data.correct) {
+        icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+        icon.className = 'feedback-icon correct';
+        title.textContent = 'Correct! 🎉';
+    } else {
+        icon.innerHTML = '<i class="fas fa-times-circle"></i>';
+        icon.className = 'feedback-icon incorrect';
+        title.textContent = 'Not quite right 💡';
+    }
+    
+    explanation.textContent = data.explanation;
+    scoreDisplay.textContent = `Score: ${data.score}/${data.question_number}`;
+    
+    modal.classList.remove('hidden');
+}
+
+function closeFeedbackModal() {
+    document.getElementById('feedbackModal').classList.add('hidden');
+    
+    // Check if quiz is complete
+    if (currentQuestion >= totalQuestions - 1) {
+        window.location.href = '/quiz_complete';
+    } else {
+        loadQuestion();
+    }
+}
+
+function updateProgress(questionNumber, total) {
+    const progress = (questionNumber / total) * 100;
+    document.getElementById('progressBar').style.width = progress + '%';
+    document.getElementById('questionCounter').textContent = `Question ${questionNumber} of ${total}`;
+    
+    currentQuestion = questionNumber - 1;
+    totalQuestions = total;
+}
+
+function updateScore(newScore, questionNumber) {
+    score = newScore;
+    document.getElementById('currentScore').textContent = `Score: ${score}`;
+}
+
+function showError(message) {
+    const quizContent = document.getElementById('quizContent');
+    quizContent.innerHTML = `
+        <div class="error-message">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Oops!</h3>
+            <p>${message}</p>
+            <button onclick="loadQuestion()" class="btn btn-primary">Try Again</button>
+        </div>
+    `;
+}
+</script>
+{% endblock %}

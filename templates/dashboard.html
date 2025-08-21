@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Quiz Game{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <header class="dashboard-header">
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <h1>Welcome, {{ username }}!</h1>
+        </div>
+        <a href="/logout" class="btn btn-secondary">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </header>
+    
+    <div class="dashboard-grid">
+        <div class="dashboard-card primary-card">
+            <div class="card-icon">
+                <i class="fas fa-play-circle"></i>
+            </div>
+            <div class="card-content">
+                <h2>Take the Quiz</h2>
+                <p>Test your knowledge with 15 exciting questions about coding, AI, and cloud computing!</p>
+                <a href="/quiz" class="btn btn-primary btn-large">
+                    <i class="fas fa-rocket"></i> Start Quiz
+                </a>
+            </div>
+        </div>
+        
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="card-content">
+                <h3>Leaderboard</h3>
+                <p>See how you rank against other players</p>
+                <a href="/leaderboard" class="btn btn-outline">
+                    <i class="fas fa-chart-bar"></i> View Rankings
+                </a>
+            </div>
+        </div>
+        
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="card-content">
+                <h3>My Statistics</h3>
+                <p>Track your progress and improvements</p>
+                <a href="/statistics" class="btn btn-outline">
+                    <i class="fas fa-analytics"></i> View Stats
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="quick-stats">
+        <h3><i class="fas fa-info-circle"></i> Quick Stats</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <i class="fas fa-gamepad"></i>
+                <span class="stat-number">{{ user_stats.total_games or 0 }}</span>
+                <span class="stat-label">Games Played</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-star"></i>
+                <span class="stat-number">{{ user_stats.highest_score or 0 }}/15</span>
+                <span class="stat-label">Best Score</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-percentage"></i>
+                <span class="stat-number">
+                    {% if user_stats.highest_score %}
+                        {{ "%.1f"|format((user_stats.highest_score / 15) * 100) }}%
+                    {% else %}
+                        0.0%
+                    {% endif %}
+                </span>
+                <span class="stat-label">Best Percentage</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="motivational-message">
+        {% if user_stats.total_games == 0 %}
+            <i class="fas fa-rocket"></i>
+            <p>Ready to start your coding journey? Take your first quiz and see how much you already know!</p>
+        {% elif user_stats.highest_score >= 14 %}
+            <i class="fas fa-fire"></i>
+            <p>You're a coding superstar! Keep up the amazing work and help others learn too!</p>
+        {% elif user_stats.highest_score >= 10 %}
+            <i class="fas fa-thumbs-up"></i>
+            <p>Great job! You're really getting the hang of this. Keep learning and growing!</p>
+        {% else %}
+            <i class="fas fa-seedling"></i>
+            <p>Every expert was once a beginner. Keep practicing and you'll improve with every quiz!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

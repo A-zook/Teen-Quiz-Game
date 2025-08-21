@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Game - Login{% endblock %}
+
+{% block content %}
+<div class="welcome-container">
+    <div class="welcome-header">
+        <h1><i class="fas fa-brain"></i> Teen Quiz Game</h1>
+        <p>Test your knowledge of coding, AI tools, and cloud computing!</p>
+    </div>
+    
+    <div class="auth-forms">
+        <div class="form-container" id="loginForm">
+            <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+            <form id="loginFormElement">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="loginUsername" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            <p class="switch-form">
+                Don't have an account? 
+                <a href="#" onclick="switchToRegister()">Register here</a>
+            </p>
+        </div>
+        
+        <div class="form-container hidden" id="registerForm">
+            <h2><i class="fas fa-user-plus"></i> Register</h2>
+            <form id="registerFormElement">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="registerUsername" placeholder="Choose a username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="registerPassword" placeholder="Create a password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </form>
+            <p class="switch-form">
+                Already have an account? 
+                <a href="#" onclick="switchToLogin()">Login here</a>
+            </p>
+        </div>
+    </div>
+    
+    <div class="features">
+        <div class="feature">
+            <i class="fas fa-question-circle"></i>
+            <h3>15 Questions</h3>
+            <p>Test your coding and tech knowledge</p>
+        </div>
+        <div class="feature">
+            <i class="fas fa-trophy"></i>
+            <h3>Leaderboard</h3>
+            <p>Compete with friends</p>
+        </div>
+        <div class="feature">
+            <i class="fas fa-chart-line"></i>
+            <h3>Track Progress</h3>
+            <p>See your improvement over time</p>
+        </div>
+    </div>
+</div>
+
+<div id="messageModal" class="modal hidden">
+    <div class="modal-content">
+        <i id="modalIcon" class="fas fa-check-circle"></i>
+        <h3 id="modalTitle">Success!</h3>
+        <p id="modalMessage">Your message here</p>
+        <button onclick="closeModal()" class="btn btn-primary">OK</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Form switching
+function switchToRegister() {
+    document.getElementById('loginForm').classList.add('hidden');
+    document.getElementById('registerForm').classList.remove('hidden');
+}
+
+function switchToLogin() {
+    document.getElementById('registerForm').classList.add('hidden');
+    document.getElementById('loginForm').classList.remove('hidden');
+}
+
+// Login form submission
+document.getElementById('loginFormElement').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    try {
+        const response = await fetch('/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showModal('success', 'Welcome Back!', data.message, () => {
+                window.location.href = '/dashboard';
+            });
+        } else {
+            showModal('error', 'Login Failed', data.message);
+        }
+    } catch (error) {
+        showModal('error', 'Error', 'Something went wrong. Please try again.');
+    }
+});
+
+// Register form submission
+document.getElementById('registerFormElement').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const username = document.getElementById('registerUsername').value;
+    const password = document.getElementById('registerPassword').value;
+    
+    try {
+        const response = await fetch('/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showModal('success', 'Account Created!', data.message, () => {
+                window.location.href = '/dashboard';
+            });
+        } else {
+            showModal('error', 'Registration Failed', data.message);
+        }
+    } catch (error) {
+        showModal('error', 'Error', 'Something went wrong. Please try again.');
+    }
+});
+
+// Modal functions
+function showModal(type, title, message, callback = null) {
+    const modal = document.getElementById('messageModal');
+    const icon = document.getElementById('modalIcon');
+    const titleEl = document.getElementById('modalTitle');
+    const messageEl = document.getElementById('modalMessage');
+    
+    // Set icon and colors based on type
+    if (type === 'success') {
+        icon.className = 'fas fa-check-circle success';
+    } else {
+        icon.className = 'fas fa-exclamation-circle error';
+    }
+    
+    titleEl.textContent = title;
+    messageEl.textContent = message;
+    modal.classList.remove('hidden');
+    
+    // Store callback for later use
+    modal.callback = callback;
+}
+
+function closeModal() {
+    const modal = document.getElementById('messageModal');
+    modal.classList.add('hidden');
+    
+    // Execute callback if exists
+    if (modal.callback) {
+        modal.callback();
+        modal.callback = null;
+    }
+}
+</script>
+{% endblock %}
