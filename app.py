@@ -20,7 +20,7 @@ import hashlib
 from datetime import datetime
 
 app = Flask(__name__)
-app.secret_key = 'quiz_game_secret_key_2024'  # In production, use environment variable
+app.secret_key = os.environ.get('SECRET_KEY', 'quiz_game_secret_key_2024_development')
 
 # File to store user data and scores
 USER_DATA_FILE = "users.json"
@@ -166,58 +166,80 @@ def home():
 @app.route('/register', methods=['POST'])
 def register():
     """Handle user registration"""
-    data = request.get_json()
-    username = data.get('username', '').strip()
-    password = data.get('password', '').strip()
-    
-    if not username or not password:
-        return jsonify({'success': False, 'message': 'Username and password cannot be empty!'})
-    
-    # Load existing users
-    user_data = load_user_data()
-    
-    # Check if user already exists
-    if username in user_data["users"]:
-        return jsonify({'success': False, 'message': f'Username "{username}" already exists! Try logging in instead.'})
-    
-    # Create new user
-    user_data["users"][username] = {
-        "password": hash_password(password),
-        "scores": [],
-        "highest_score": 0,
-        "total_games": 0,
-        "created_at": datetime.now().isoformat()
-    }
-    
-    if save_user_data(user_data):
-        session['username'] = username
-        return jsonify({'success': True, 'message': f'Welcome to the quiz, {username}! Your account has been created!'})
-    else:
-        return jsonify({'success': False, 'message': 'Failed to create account. Please try again.'})
+    try:
+        data = request.get_json()
+        if not data:
+            return jsonify({'success': False, 'message': 'No data received'})
+            
+        username = data.get('username', '').strip()
+        password = data.get('password', '').strip()
+        
+        if not username or not password:
+            return jsonify({'success': False, 'message': 'Username and password cannot be empty!'})
+        
+        if len(username) < 3:
+            return jsonify({'success': False, 'message': 'Username must be at least 3 characters long!'})
+            
+        if len(password) < 3:
+            return jsonify({'success': False, 'message': 'Password must be at least 3 characters long!'})
+        
+        # Load existing users
+        user_data = load_user_data()
+        
+        # Check if user already exists
+        if username in user_data["users"]:
+            return jsonify({'success': False, 'message': f'Username "{username}" already exists! Try logging in instead.'})
+        
+        # Create new user
+        user_data["users"][username] = {
+            "password": hash_password(password),
+            "scores": [],
+            "highest_score": 0,
+            "total_games": 0,
+            "created_at": datetime.now().isoformat()
+        }
+        
+        if save_user_data(user_data):
+            session['username'] = username
+            return jsonify({'success': True, 'message': f'Welcome to the quiz, {username}! Your account has been created!'})
+        else:
+            return jsonify({'success': False, 'message': 'Failed to create account. Please try again.'})
+            
+    except Exception as e:
+        print(f"Registration error: {e}")
+        return jsonify({'success': False, 'message': 'An error occurred during registration. Please try again.'})
 
 @app.route('/login', methods=['POST'])
 def login():
     """Handle user login"""
-    data = request.get_json()
-    username = data.get('username', '').strip()
-    password = data.get('password', '').strip()
-    
-    if not username or not password:
-        return jsonify({'success': False, 'message': 'Username and password cannot be empty!'})
-    
-    # Load user data
-    user_data = load_user_data()
-    
-    # Check if user exists and password is correct
-    if username in user_data["users"]:
-        stored_password = user_data["users"][username]["password"]
-        if stored_password == hash_password(password):
-            session['username'] = username
-            return jsonify({'success': True, 'message': f'Welcome back, {username}! Ready for another quiz?'})
+    try:
+        data = request.get_json()
+        if not data:
+            return jsonify({'success': False, 'message': 'No data received'})
+            
+        username = data.get('username', '').strip()
+        password = data.get('password', '').strip()
+        
+        if not username or not password:
+            return jsonify({'success': False, 'message': 'Username and password cannot be empty!'})
+        
+        # Load user data
+        user_data = load_user_data()
+        
+        # Check if user exists and password is correct
+        if username in user_data["users"]:
+            stored_password = user_data["users"][username]["password"]
+            if stored_password == hash_password(password):
+                session['username'] = username
+                return jsonify({'success': True, 'message': f'Welcome back, {username}! Ready for another quiz?'})
+            else:
+                return jsonify({'success': False, 'message': 'Incorrect password! Try again.'})
         else:
-            return jsonify({'success': False, 'message': 'Incorrect password! Try again.'})
-    else:
-        return jsonify({'success': False, 'message': f'Username "{username}" not found! You might need to register first.'})
+            return jsonify({'success': False, 'message': f'Username "{username}" not found! You might need to register first.'})
+            
+    except Exception as e:
+        print(f"Login error: {e}")
+        return jsonify({'success': False, 'message': 'An error occurred during login. Please try again.'})
 
 @app.route('/dashboard')
 def dashboard():

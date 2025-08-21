@@ -95,64 +95,97 @@ function switchToLogin() {
     document.getElementById('loginForm').classList.remove('hidden');
 }
 
-// Login form submission
-document.getElementById('loginFormElement').addEventListener('submit', async (e) => {
-    e.preventDefault();
+// Wait for DOM to be fully loaded
+document.addEventListener('DOMContentLoaded', function() {
     
-    const username = document.getElementById('loginUsername').value;
-    const password = document.getElementById('loginPassword').value;
-    
-    try {
-        const response = await fetch('/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ username, password })
+    // Login form submission
+    const loginForm = document.getElementById('loginFormElement');
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (!username || !password) {
+                showModal('error', 'Missing Information', 'Please enter both username and password.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showModal('success', 'Welcome Back!', data.message, () => {
+                        window.location.href = '/dashboard';
+                    });
+                } else {
+                    showModal('error', 'Login Failed', data.message);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showModal('error', 'Error', 'Something went wrong. Please try again.');
+            }
         });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            showModal('success', 'Welcome Back!', data.message, () => {
-                window.location.href = '/dashboard';
-            });
-        } else {
-            showModal('error', 'Login Failed', data.message);
-        }
-    } catch (error) {
-        showModal('error', 'Error', 'Something went wrong. Please try again.');
     }
-});
 
-// Register form submission
-document.getElementById('registerFormElement').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const username = document.getElementById('registerUsername').value;
-    const password = document.getElementById('registerPassword').value;
-    
-    try {
-        const response = await fetch('/register', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ username, password })
+    // Register form submission
+    const registerForm = document.getElementById('registerFormElement');
+    if (registerForm) {
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            
+            if (!username || !password) {
+                showModal('error', 'Missing Information', 'Please enter both username and password.');
+                return;
+            }
+            
+            if (username.length < 3) {
+                showModal('error', 'Invalid Username', 'Username must be at least 3 characters long.');
+                return;
+            }
+            
+            if (password.length < 3) {
+                showModal('error', 'Invalid Password', 'Password must be at least 3 characters long.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showModal('success', 'Account Created!', data.message, () => {
+                        window.location.href = '/dashboard';
+                    });
+                } else {
+                    showModal('error', 'Registration Failed', data.message);
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showModal('error', 'Error', 'Something went wrong. Please try again.');
+            }
         });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            showModal('success', 'Account Created!', data.message, () => {
-                window.location.href = '/dashboard';
-            });
-        } else {
-            showModal('error', 'Registration Failed', data.message);
-        }
-    } catch (error) {
-        showModal('error', 'Error', 'Something went wrong. Please try again.');
     }
+    
 });
 
 // Modal functions
