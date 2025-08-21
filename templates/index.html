@@ -113,6 +113,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             try {
+                // Show loading state
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                submitBtn.disabled = true;
+                
                 const response = await fetch('/login', {
                     method: 'POST',
                     headers: {
@@ -121,13 +127,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     body: JSON.stringify({ username, password })
                 });
                 
+                // Reset button state
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                
                 const data = await response.json();
                 
                 if (data.success) {
-                    showModal('success', 'Welcome Back!', data.message, () => {
+                    loginForm.classList.add('success-bounce');
+                    showModal('success', 'Welcome Back!', `${data.message} 🎉`, () => {
                         window.location.href = '/dashboard';
                     });
                 } else {
+                    loginForm.classList.add('error-shake');
+                    setTimeout(() => loginForm.classList.remove('error-shake'), 500);
                     showModal('error', 'Login Failed', data.message);
                 }
             } catch (error) {
@@ -162,6 +175,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             try {
+                // Show loading state
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+                submitBtn.disabled = true;
+                
                 const response = await fetch('/register', {
                     method: 'POST',
                     headers: {
@@ -170,13 +189,20 @@ document.addEventListener('DOMContentLoaded', function() {
                     body: JSON.stringify({ username, password })
                 });
                 
+                // Reset button state
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                
                 const data = await response.json();
                 
                 if (data.success) {
-                    showModal('success', 'Account Created!', data.message, () => {
+                    registerForm.classList.add('success-bounce');
+                    showModal('success', 'Account Created!', `${data.message} Let's get started! 🚀`, () => {
                         window.location.href = '/dashboard';
                     });
                 } else {
+                    registerForm.classList.add('error-shake');
+                    setTimeout(() => registerForm.classList.remove('error-shake'), 500);
                     showModal('error', 'Registration Failed', data.message);
                 }
             } catch (error) {
